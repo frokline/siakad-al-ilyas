@@ -224,6 +224,20 @@ final class KelolaPertemuan
                     $sesi->dibatalkan_at = null;
                 }
                 if ($butuhLayak) {
+                    logger()->debug('DIAGNOSTIK BENTURAN PERTEMUAN', [
+                        'aksi' => $aksi,
+                        'sesi_id' => $sesi->id,
+                        'kelas_kuliah_id' => $sesi->kelas_kuliah_id,
+                        'jadwal_kuliah_id' => $sesi->jadwal_kuliah_id,
+
+                        'mulai_utc' => $sesi->mulai_rencana->format('Y-m-d H:i:s'),
+                        'selesai_utc' => $sesi->selesai_rencana->format('Y-m-d H:i:s'),
+
+                        'mulai_wita' => $sesi->mulai_rencana
+                            ->setTimezone($this->zona())->format('Y-m-d H:i:s'),
+                        'selesai_wita' => $sesi->selesai_rencana
+                            ->setTimezone($this->zona())->format('Y-m-d H:i:s'),
+                    ]);
                     $this->pemeriksa->periksaRencana($sesi, $rombel, $dosen->id);
                 }
                 if ($aksi === 'mulai') {

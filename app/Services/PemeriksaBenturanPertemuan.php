@@ -31,7 +31,7 @@ final class PemeriksaBenturanPertemuan
         }
         $bentrok = $query->orderBy('s.id')->lockForUpdate()->first(['s.id', 's.nomor', 'k.kode']);
         if ($bentrok !== null) {
-            $this->gagal('Benturan dengan pertemuan ' . $bentrok->nomor . ' kelas ' . $bentrok->kode . ' (#' . $bentrok->id . ').');
+            $this->gagal('Benturan dengan pertemuan '.$bentrok->nomor.' kelas '.$bentrok->kode.' (#'.$bentrok->id.').');
         }
 
         $pola = WaktuPertemuan::polaTanggal($sesi->mulai_rencana, $sesi->selesai_rencana, $this->zona());
@@ -60,7 +60,7 @@ final class PemeriksaBenturanPertemuan
 
         foreach ($polaLain as $lain) {
             if (PolaJadwal::benturanPertama($pola, (array) $lain) !== null) {
-                $this->gagal('Benturan dengan pola jadwal #' . $lain->id . ' kelas ' . $lain->kode . '.');
+                $this->gagal('Benturan dengan pola jadwal #'.$lain->id.' kelas '.$lain->kode.'.');
             }
         }
     }
@@ -69,16 +69,37 @@ final class PemeriksaBenturanPertemuan
     public function periksaPola(JadwalKuliah $jadwal, Rombel $rombel, array $dosenIds): void
     {
         $this->wajibTransaksi();
+
         if (! $jadwal->aktif) {
             return;
         }
-        $awal = CarbonImmutable::parse($jadwal->berlaku_mulai->toDateString(), $this->zona())->startOfDay()->utc();
-        $akhir = CarbonImmutable::parse($jadwal->berlaku_selesai->toDateString(), $this->zona())->addDay()->startOfDay()->utc();
+
+        $zona = $this->zona();
+
+        $awal = CarbonImmutable::parse(
+            $jadwal->berlaku_mulai->toDateString(),
+            $zona
+        )->startOfDay()->utc();
+
+        $akhir = CarbonImmutable::parse(
+            $jadwal->berlaku_selesai->toDateString(),
+            $zona
+        )->addDay()->startOfDay()->utc();
+
+        // Waktu sekarang menggunakan UTC karena waktu sesi disimpan dalam UTC.
+        $sekarang = CarbonImmutable::now('UTC');
+
         $kandidat = $this->querySesi($rombel->id, $dosenIds)
             ->where('s.kelas_kuliah_id', '<>', $jadwal->kelas_kuliah_id)
             ->where('s.mulai_rencana', '<', $akhir->format('Y-m-d H:i:s'))
             ->where('s.selesai_rencana', '>', $awal->format('Y-m-d H:i:s'))
-            ->orderBy('s.id')->lockForUpdate()->get([
+
+            // Abaikan sesi yang sudah sepenuhnya berlalu.
+            ->where('s.selesai_rencana', '>', $sekarang->format('Y-m-d H:i:s'))
+
+            ->orderBy('s.id')
+            ->lockForUpdate()
+            ->get([
                 's.id',
                 's.nomor',
                 's.mulai_rencana',
@@ -87,13 +108,38 @@ final class PemeriksaBenturanPertemuan
             ]);
 
         foreach ($kandidat as $sesi) {
-            $pola = WaktuPertemuan::polaTanggal(
-                CarbonImmutable::parse($sesi->mulai_rencana, 'UTC'),
-                CarbonImmutable::parse($sesi->selesai_rencana, 'UTC'),
-                $this->zona()
+            $mulaiUtc = CarbonImmutable::parse(
+                $sesi->mulai_rencana,
+                'UTC'
             );
+
+            $selesaiUtc = CarbonImmutable::parse(
+                $sesi->selesai_rencana,
+                'UTC'
+            );
+
+            $pola = WaktuPertemuan::polaTanggal(
+                $mulaiUtc,
+                $selesaiUtc,
+                $zona
+            );
+
             if (PolaJadwal::benturanPertama($jadwal->pola(), $pola) !== null) {
-                $this->gagal('Pola akan berbenturan dengan pertemuan ' . $sesi->nomor . ' kelas ' . $sesi->kode . ' (#' . $sesi->id . ').');
+                $mulaiLokal = $mulaiUtc->setTimezone($zona);
+                $selesaiLokal = $selesaiUtc->setTimezone($zona);
+
+                $rentang = $mulaiLokal->format('d-m-Y H:i')
+                    .'–'.$selesaiLokal->format('H:i');
+
+                $this->gagal(
+                    'Pola berbenturan dengan pertemuan '
+                    .$sesi->nomor
+                    .' kelas '
+                    .$sesi->kode
+                    .' (#'.$sesi->id.') pada '
+                    .$rentang
+                    .'.'
+                );
             }
         }
     }
@@ -106,7 +152,7 @@ final class PemeriksaBenturanPertemuan
             ->where('s.id', '<>', $sesi->id)->orderBy('s.id')->lockForUpdate()
             ->first(['s.id', 's.nomor', 'k.kode']);
         if ($lain !== null) {
-            $this->gagal('Rombel atau dosen masih memiliki sesi berlangsung: ' . $lain->kode . ' pertemuan ' . $lain->nomor . '. Selesaikan sesi tersebut dahulu.');
+            $this->gagal('Rombel atau dosen masih memiliki sesi berlangsung: '.$lain->kode.' pertemuan '.$lain->nomor.'. Selesaikan sesi tersebut dahulu.');
         }
     }
 

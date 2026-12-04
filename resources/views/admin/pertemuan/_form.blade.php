@@ -1,15 +1,26 @@
 @php
     $ubah = $sesi->exists;
     $zona = config('siakad.timezone', 'Asia/Makassar');
-    $nilai = static function (string $key, mixed $default = ''): string {
-        $value = old($key, $default);
+
+    // Identitas form untuk membatasi old input pada sesi yang sama.
+    $identitasForm = $ubah ? 'pertemuan:' . $sesi->getKey() : 'pertemuan:baru:' . $kelas->getKey();
+
+    $identitasLama = old('_identitas_form');
+    $oldInputSesuai = is_string($identitasLama) && hash_equals($identitasForm, $identitasLama);
+
+    $nilai = static function (string $key, mixed $default = '') use ($oldInputSesuai): string {
+        $value = $oldInputSesuai ? old($key, $default) : $default;
+
         return is_string($value) || is_numeric($value) ? (string) $value : '';
     };
-    $tokenLama = old('versi_pertemuan');
+
+    $tokenLama = $oldInputSesuai ? old('versi_pertemuan') : null;
     $usang = $tokenLama !== null && (!is_string($tokenLama) || !hash_equals($versi, $tokenLama));
+
     $muatUlang = $ubah
         ? route('admin.pertemuan.edit', $sesi)
         : route('admin.pertemuan.create', ['kelas_id' => $kelas->id]);
+
     $tanggalDefault = $sesi->mulai_rencana?->setTimezone($zona)->toDateString();
     $mulaiDefault = $sesi->mulai_rencana?->setTimezone($zona)->format('H:i');
     $selesaiDefault = $sesi->selesai_rencana?->setTimezone($zona)->format('H:i');
@@ -18,6 +29,7 @@
     $aksiTautanDefault = $sesi->memilikiTautan() ? 'pertahankan' : 'hapus';
 @endphp
 
+
 @csrf
 @if ($ubah)
     @method('PATCH')
@@ -25,6 +37,7 @@
     <input type="hidden" name="kelas_kuliah_id" value="{{ $kelas->id }}">
 @endif
 <input type="hidden" name="versi_pertemuan" value="{{ $versi }}">
+<input type="hidden" name="_identitas_form" value="{{ $identitasForm }}">
 
 @if ($usang)
     <div class="mb-6 rounded-lg bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700 flex items-center justify-between"

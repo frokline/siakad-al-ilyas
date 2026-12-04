@@ -38,17 +38,17 @@ class JadwalKuliahController extends Controller
         if ($q !== '') {
             $query->whereHas('kelasKuliah', function (Builder $kelas) use ($q): void {
                 $kelas->where(function (Builder $cari) use ($q): void {
-                    $cari->where('kode', 'like', '%' . $q . '%')
-                        ->orWhere('nama_mk_snapshot', 'like', '%' . $q . '%')
-                        ->orWhereHas('rombel', fn(Builder $rombel) => $rombel->where('kode', 'like', '%' . $q . '%'));
+                    $cari->where('kode', 'like', '%'.$q.'%')
+                        ->orWhere('nama_mk_snapshot', 'like', '%'.$q.'%')
+                        ->orWhereHas('rombel', fn (Builder $rombel) => $rombel->where('kode', 'like', '%'.$q.'%'));
                 });
             });
         }
         if (! empty($filter['periode_id'])) {
-            $query->whereHas('kelasKuliah.rombel', fn(Builder $rombel) => $rombel->where('periode_akademik_id', $filter['periode_id']));
+            $query->whereHas('kelasKuliah.rombel', fn (Builder $rombel) => $rombel->where('periode_akademik_id', $filter['periode_id']));
         }
         if (! empty($filter['rombel_id'])) {
-            $query->whereHas('kelasKuliah', fn(Builder $kelas) => $kelas->where('rombel_id', $filter['rombel_id']));
+            $query->whereHas('kelasKuliah', fn (Builder $kelas) => $kelas->where('rombel_id', $filter['rombel_id']));
         }
         if (! empty($filter['kelas_id'])) {
             $query->where('kelas_kuliah_id', $filter['kelas_id']);
@@ -91,20 +91,20 @@ class JadwalKuliahController extends Controller
         ]);
         $calon = KelasKuliah::query()->with(['rombel.periodeAkademik'])
             ->whereIn('status', KelasKuliah::BELUM_TUNTAS)
-            ->whereHas('rombel.periodeAkademik', fn(Builder $periode) => $periode->whereIn('status', Rombel::STATUS_PERIODE_TERBUKA))
-            ->withCount(['jadwalKuliah as jumlah_jadwal_aktif' => fn(Builder $jadwal) => $jadwal->aktif()]);
+            ->whereHas('rombel.periodeAkademik', fn (Builder $periode) => $periode->whereIn('status', Rombel::STATUS_PERIODE_TERBUKA))
+            ->withCount(['jadwalKuliah as jumlah_jadwal_aktif' => fn (Builder $jadwal) => $jadwal->aktif()]);
         if (! empty($filter['periode_id'])) {
-            $calon->whereHas('rombel', fn(Builder $rombel) => $rombel->where('periode_akademik_id', $filter['periode_id']));
+            $calon->whereHas('rombel', fn (Builder $rombel) => $rombel->where('periode_akademik_id', $filter['periode_id']));
         }
         $q = trim($filter['q'] ?? '');
         if ($q !== '') {
             $calon->where(function (Builder $kelas) use ($q): void {
-                $kelas->where('kode', 'like', '%' . $q . '%')->orWhere('nama_mk_snapshot', 'like', '%' . $q . '%')
-                    ->orWhereHas('rombel', fn(Builder $rombel) => $rombel->where('kode', 'like', '%' . $q . '%'));
+                $kelas->where('kode', 'like', '%'.$q.'%')->orWhere('nama_mk_snapshot', 'like', '%'.$q.'%')
+                    ->orWhereHas('rombel', fn (Builder $rombel) => $rombel->where('kode', 'like', '%'.$q.'%'));
             });
         }
         $kelas = ! empty($filter['kelas_id']) ? $this->muatKelas((int) $filter['kelas_id']) : null;
-        $jadwal = new JadwalKuliah();
+        $jadwal = new JadwalKuliah;
         $boleh = false;
         if ($kelas !== null) {
             $jadwal->kelas_kuliah_id = $kelas->id;
@@ -135,12 +135,14 @@ class JadwalKuliahController extends Controller
     public function store(JadwalKuliahRequest $request, SimpanJadwalKuliah $action): RedirectResponse
     {
         $jadwal = $action->execute($request->user()->id, $request->validated());
+
         return to_route('admin.jadwal-kuliah.show', $jadwal)->with('success', 'Jadwal kuliah berhasil dibuat.');
     }
 
     public function show(JadwalKuliah $jadwalKuliah): View
     {
         [$kelas, $jadwal] = $this->muatJadwalTerbaru($jadwalKuliah);
+
         return view('admin.jadwal-kuliah.show', [
             'kelas' => $kelas,
             'jadwal' => $jadwal,
@@ -153,6 +155,7 @@ class JadwalKuliahController extends Controller
     public function edit(JadwalKuliah $jadwalKuliah): View
     {
         [$kelas, $jadwal] = $this->muatJadwalTerbaru($jadwalKuliah);
+
         return view('admin.jadwal-kuliah.edit', [
             'kelas' => $kelas,
             'jadwal' => $jadwal,
@@ -164,12 +167,14 @@ class JadwalKuliahController extends Controller
     public function update(JadwalKuliahRequest $request, JadwalKuliah $jadwalKuliah, SimpanJadwalKuliah $action): RedirectResponse
     {
         $jadwal = $action->execute($request->user()->id, $request->validated(), $jadwalKuliah);
+
         return to_route('admin.jadwal-kuliah.show', $jadwal)->with('success', 'Perubahan jadwal berhasil disimpan.');
     }
 
     public function nonaktifkan(JadwalKuliahRequest $request, JadwalKuliah $jadwalKuliah, SimpanJadwalKuliah $action): RedirectResponse
     {
         $jadwal = $action->execute($request->user()->id, $request->validated(), $jadwalKuliah, true);
+
         return to_route('admin.jadwal-kuliah.show', $jadwal)->with('success', 'Jadwal dinonaktifkan. Pemesanan waktunya dilepaskan.');
     }
 
@@ -190,6 +195,7 @@ class JadwalKuliahController extends Controller
         $jadwal = $kelas->jadwalKuliah->firstWhere('id', $bound->id);
         abort_unless($jadwal, 404);
         $jadwal->setRelation('kelasKuliah', $kelas);
+
         return [$kelas, $jadwal];
     }
 

@@ -3,6 +3,62 @@
 @section('title', 'Kelas Saya')
 
 @section('content')
+    {{-- BANNER SELAMAT DATANG: khusus halaman Kelas Saya sesuai referensi desain terbaru --}}
+    @php
+        $namaDosenBanner = trim((string) (auth('web')->user()?->nama ?? ''));
+    @endphp
+    <section
+        class="relative mb-7 overflow-hidden rounded-2xl border border-emerald-100 border-l-[10px] border-l-emerald-700 bg-[#DDF3E9] px-5 py-6 shadow-sm sm:px-8 sm:py-7"
+        aria-label="Ucapan selamat datang">
+        <div class="relative z-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center sm:gap-4">
+            <div class="max-w-2xl min-w-0">
+                <p
+                    class="mb-1 text-xl font-extrabold leading-tight tracking-tight text-emerald-800 sm:text-2xl lg:text-[28px]">
+                    Selamat datang kembali,
+                </p>
+                <h2 class="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+                    Bapak/Ibu {{ $namaDosenBanner !== '' ? $namaDosenBanner : 'Dosen' }}! <span aria-hidden="true">👋</span>
+                </h2>
+                <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
+                    Semoga aktivitas mengajar, membimbing, dan melaksanakan kegiatan akademik hari ini berjalan lancar.
+                </p>
+            </div>
+
+            {{-- Ilustrasi SVG tertanam agar tidak bergantung pada URL atau layanan eksternal --}}
+            <div class="w-full max-w-[290px] shrink-0 self-center sm:w-[34%] sm:max-w-[340px] sm:self-end">
+                <svg class="h-auto w-full" viewBox="0 0 420 190" role="img"
+                    aria-label="Ilustrasi gedung pendidikan, buku, dan topi wisuda" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 171C75 142 139 151 206 166C278 182 341 143 420 151V190H0V171Z" fill="#B8E5D2" />
+                    <path d="M28 151C40 126 46 109 42 92C62 102 70 121 66 146" fill="#83C9AC" />
+                    <path d="M47 145C48 121 61 105 82 98C78 121 66 139 47 145Z" fill="#69B995" />
+                    <path d="M368 155C366 130 378 111 397 101C400 125 388 144 368 155Z" fill="#69B995" />
+                    <path d="M380 150C385 126 400 114 416 113C411 135 399 147 380 150Z" fill="#83C9AC" />
+                    <g opacity=".96">
+                        <path d="M164 142V69L205 38L247 69V142H164Z" fill="#A8D9C9" />
+                        <path d="M155 72L205 31L256 72H155Z" fill="#D0EDE2" />
+                        <path d="M193 48V26L205 12L217 26V48H193Z" fill="#B9E1D3" />
+                        <path d="M188 142V105C188 95 196 87 205 87C214 87 222 95 222 105V142H188Z" fill="#EAF8F2" />
+                        <path d="M174 84H186V98H174V84ZM224 84H237V98H224V84Z" fill="#EAF8F2" />
+                        <path d="M173 108H181V120H173V108ZM229 108H237V120H229V108Z" fill="#EAF8F2" />
+                    </g>
+                    <g transform="translate(242 88)">
+                        <path d="M18 53H151L166 65H5L18 53Z" fill="#075F49" />
+                        <path d="M14 39H153L165 52H4L14 39Z" fill="#0B8060" />
+                        <path d="M22 29H143L153 39H14L22 29Z" fill="#F5FBF8" />
+                        <path d="M10 66H164L151 79H22L10 66Z" fill="#EAF5F0" />
+                        <path d="M17 79H158L148 89H27L17 79Z" fill="#0A6B50" />
+                        <path d="M24 88H151L142 96H33L24 88Z" fill="#D5EDE3" />
+                        <path d="M42 27L87 7L139 27L89 48L42 27Z" fill="#064E43" />
+                        <path d="M87 7L139 27L89 48L42 27L87 7Z" fill="#08765A" />
+                        <path d="M139 27V48" stroke="#D6A84C" stroke-width="3" stroke-linecap="round" />
+                        <path d="M139 48C132 54 134 62 140 65C146 61 146 54 139 48Z" fill="#D6A84C" />
+                        <path d="M88 11L96 14" stroke="#F5D47A" stroke-width="3" stroke-linecap="round" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </section>
+
     <!-- HEADER HALAMAN -->
     <div class="mb-8">
         <p class="text-sm font-bold text-siakad-active mb-1 uppercase tracking-wider">Portal Dosen</p>
@@ -98,10 +154,12 @@
                         <th scope="col" class="px-6 py-4 font-semibold">Kelas & Mata Kuliah</th>
                         <th scope="col" class="px-6 py-4 font-semibold">Periode</th>
                         <th scope="col" class="px-6 py-4 font-semibold text-center">Status</th>
-                        <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jumlah Peserta">Peserta</th>
+                        <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jumlah Peserta">Peserta
+                        </th>
                         <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jadwal Aktif">Jadwal</th>
                         <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jumlah Pertemuan">Sesi</th>
-                        <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jumlah Kegiatan">Kegiatan</th>
+                        <th scope="col" class="px-6 py-4 font-semibold text-center" title="Jumlah Kegiatan">Kegiatan
+                        </th>
                         <th scope="col" class="px-6 py-4 font-semibold text-right">Aksi</th>
                     </tr>
                 </thead>

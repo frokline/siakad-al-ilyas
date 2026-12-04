@@ -10,8 +10,7 @@
 
         // Identitas kampus.
         $namaKampus = 'ILYAS INSTITUT';
-        $namaResmi = 'INSTITUT KULIAH ONLINE ILMU SYAR’I';
-        $sloganKampus = 'Iman, Ilmu, Amal, Dakwah, Watafaqquh Fiddin';
+        $namaResmi = 'IMAN, ILMU, AMAL, DAKWAH, WATAFAQQUH FIDDIN ';
 
         // Kontak resmi kampus.
         $instagramKampus = 'ilyasinstitut';
@@ -183,9 +182,9 @@
         }
 
         /*
-                                             * Biodata dibatasi sebelum area pengesahan agar baris terakhir tidak
-                                             * tertutup tanda tangan dan nama rektor.
-                                             */
+                                                                 * Biodata dibatasi sebelum area pengesahan agar baris terakhir tidak
+                                                                 * tertutup tanda tangan dan nama rektor.
+                                                                 */
         .ktm-fields {
             top: 34%;
             right: 34%;
@@ -304,12 +303,9 @@
             background: rgba(255, 255, 255, .4);
         }
 
-        /*
-                                             * Blok pengesahan adalah sibling dari article.ktm-card, bukan anak
-                                             * footer. Letaknya dihitung dari .ktm-card-wrap yang ukurannya sama
-                                             * dengan kartu sehingga stabil di layar maupun saat dicetak.
-                                             */
-        .ktm-signature-block {
+
+        * Blok pengesahan adalah sibling dari article.ktm-card,
+        bukan anak * footer. Letaknya dihitung dari .ktm-card-wrap yang ukurannya sama * dengan kartu sehingga stabil di layar maupun saat dicetak. */ .ktm-signature-block {
             top: 60%;
             right: 4%;
             display: flex;
@@ -636,7 +632,6 @@
                             <div class="ktm-header-copy">
                                 <h2 class="ktm-campus-name">{{ $namaKampus }}</h2>
                                 <p class="ktm-campus-official">{{ $namaResmi }}</p>
-                                <p class="ktm-campus-slogan">{{ $sloganKampus }}</p>
                             </div>
                         </div>
 
@@ -716,7 +711,7 @@
                         <span class="ktm-sign-title">Direktur</span>
                         <img src="{{ asset('images/ttd.png') }}" alt="Tanda Tangan Rektor" class="ktm-sign-img"
                             loading="eager">
-                        <span class="ktm-sign-name">H. Muhammad Riza, S.Pd., M.Pd., M.A.</span>
+                        <span class="ktm-sign-name">Dr. Cand. H. Muhammad Riza, S.Pd., M.Pd., M.A.</span>
                     </div>
                 </div>
             </div>

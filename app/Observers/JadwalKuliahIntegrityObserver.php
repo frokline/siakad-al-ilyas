@@ -2,8 +2,12 @@
 
 namespace App\Observers;
 
+use App\Models\JadwalKuliah;
+use App\Models\KelasKuliah;
 use App\Models\PengajarKelas;
 use App\Models\PeriodeAkademik;
+use App\Models\Rombel;
+use App\Services\PemeriksaBenturanPertemuan;
 use App\Services\PemeriksaJadwalKuliah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -17,11 +21,44 @@ class JadwalKuliahIntegrityObserver
         if (! $model instanceof PengajarKelas || ! $model->aktif) {
             return;
         }
-        // Pergantian koordinator saja tidak menambah dosen dalam tim.
+
+        // Penugasan aktif yang sudah ada tidak menambah dosen baru.
         if ($model->exists && (bool) $model->getRawOriginal('aktif')) {
             return;
         }
-        app(PemeriksaJadwalKuliah::class)->periksaPenugasan($model);
+
+        // Pastikan seluruh pemeriksaan berjalan dalam transaksi.
+        if (DB::transactionLevel() < 1) {
+            $this->gagal('Perubahan penugasan dosen wajib menggunakan transaksi.');
+        }
+
+        // Periksa benturan jadwal dosen dengan kelas lain.
+        app(PemeriksaJadwalKuliah::class)
+            ->periksaPenugasan($model);
+
+        // Kunci kelas dan rombel untuk menjaga konsistensi pemeriksaan.
+        $kelas = KelasKuliah::query()
+            ->whereKey($model->kelas_kuliah_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $rombel = Rombel::query()
+            ->whereKey($kelas->rombel_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        // Periksa benturan pertemuan pada seluruh pola jadwal aktif.
+        $pola = JadwalKuliah::query()
+            ->where('kelas_kuliah_id', $kelas->id)
+            ->aktif()
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($pola as $jadwal) {
+            app(PemeriksaBenturanPertemuan::class)
+                ->periksaPola($jadwal, $rombel, [$model->dosen_id]);
+        }
     }
 
     public function updating(Model $model): void
@@ -54,7 +91,7 @@ class JadwalKuliahIntegrityObserver
             })->orderBy('j.id')->lockForUpdate()->first(['j.id']);
 
         if ($melampaui !== null) {
-            $this->gagal('Batas periode akan mengecualikan jadwal #' . $melampaui->id . '. Periksa jadwal terlebih dahulu.');
+            $this->gagal('Batas periode akan mengecualikan jadwal #'.$melampaui->id.'. Periksa jadwal terlebih dahulu.');
         }
     }
 

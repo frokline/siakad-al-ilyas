@@ -18,7 +18,16 @@ class PertemuanRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $nilai = [];
-        foreach (['topik', 'rencana', 'realisasi', 'lokasi', 'tautan_pertemuan', 'alasan', 'versi_pertemuan'] as $key) {
+        foreach ([
+            'topik',
+            'rencana',
+            'realisasi',
+            'lokasi',
+            'tautan_pertemuan',
+            'alasan',
+            'versi_pertemuan',
+            '_identitas_form',
+        ] as $key) {
             if (is_string($this->input($key))) {
                 $teks = trim($this->input($key));
                 $nilai[$key] = $teks === '' ? null : $teks;
@@ -32,6 +41,9 @@ class PertemuanRequest extends FormRequest
         $rencana = $this->routeIs('admin.pertemuan.store', 'admin.pertemuan.update');
         $baru = $this->routeIs('admin.pertemuan.store');
         $aturan = [
+            '_identitas_form' => $rencana
+            ? ['required', 'string', 'max:100']
+            : ['prohibited'],
             'versi_pertemuan' => ['required', 'string', 'regex:/\A[a-f0-9]{64}\z/'],
             'alasan' => ['required', 'string', 'min:10', 'max:2000'],
             'konfirmasi' => ['required', 'accepted'],
@@ -59,7 +71,7 @@ class PertemuanRequest extends FormRequest
                 'string',
                 'max:2048',
                 'prohibited_if:metode,luring',
-                new TautanPertemuanAman()
+                new TautanPertemuanAman,
             ],
         ];
         foreach ($kolom as $key => $rules) {
@@ -80,11 +92,12 @@ class PertemuanRequest extends FormRequest
                 'created_at',
                 'updated_at',
                 'pelaku_id',
-                'aksi'
+                'aksi',
             ] as $key
         ) {
             $aturan[$key] = ['prohibited'];
         }
+
         return $aturan;
     }
 
@@ -110,7 +123,7 @@ class PertemuanRequest extends FormRequest
             'jam_mulai' => 'jam mulai',
             'jam_selesai' => 'jam selesai',
             'versi_pertemuan' => 'versi formulir',
-            'tautan_pertemuan' => 'tautan pertemuan'
+            'tautan_pertemuan' => 'tautan pertemuan',
         ];
     }
 }
